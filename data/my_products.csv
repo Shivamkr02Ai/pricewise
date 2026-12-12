@@ -1,0 +1,26 @@
+product_id,name,pack_size,unit,cost,current_price,stock
+P01,Basmati Rice,1,kg,81.6,98,200
+P02,Sona Masoori Rice,5,kg,210.8,378,90
+P03,Wheat Atta,5,kg,172.8,244,150
+P04,Sunflower Oil,1,l,102.0,123,180
+P05,Mustard Oil,1,l,119.0,214,100
+P06,Iodised Salt,1,kg,20.2,28,300
+P07,White Sugar,1,kg,31.3,38,250
+P08,Tea Powder,250,g,74.8,132,80
+P09,Toor Dal,1,kg,112.2,135,160
+P10,Moong Dal,500,g,45.0,63,5
+P11,Chana Dal,1,kg,66.6,120,120
+P12,Red Chilli Powder,200,g,51.7,62,70
+P13,Turmeric Powder,200,g,35.4,62,60
+P14,Coriander Powder,200,g,31.7,44,50
+P15,Cream Biscuits,300,g,28.6,51,90
+P16,Glucose Biscuits,250,g,28.8,39,110
+P17,Detergent Powder,1,kg,79.2,113,130
+P18,Dishwash Liquid,500,ml,74.8,134,70
+P19,Bath Soap,4,pcs,109.4,154,140
+P20,Toothpaste,200,g,64.8,89,90
+P21,Instant Noodles,12,pcs,121.0,172,100
+P22,Ghee,500,g,221.0,390,60
+P23,Peanut Butter,340,g,121.2,125,40
+P24,Imported Dragonfruit Chips,100,g,64.8,91,30
+P25,Seasonal Mango Pickle,400,g,86.4,119,0
