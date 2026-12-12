@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceWise | Pricing Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --ink: #172b4d;
+      --muted: #5b6b7f;
+      --line: #e2e8f0;
+      --teal: #087f8c;
+      --teal-soft: #e6f4f5;
+      --navy: #10243a;
+      --navy-2: #1b344d;
+      --navy-border: #335576;
+      --green-bg: #ecfdf5;
+      --green-ink: #065f46;
+      --green-bd: #a7f3d0;
+      --blue-bg: #eff6ff;
+      --blue-ink: #1e40af;
+      --blue-bd: #bfdbfe;
+      --amber-bg: #fffbeb;
+      --amber-ink: #92400e;
+      --amber-bd: #fde68a;
+      --red-bg: #fef2f2;
+      --red-ink: #991b1b;
+      --red-bd: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      flex: 0 0 300px;
+      background: var(--navy);
+      color: #eef5fb;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #9dc3d4;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .side-divider {
+      border: 0;
+      border-top: 1px solid #25415e;
+      margin: 4px 0;
+    }
+    .side-heading {
+      font-size: 0.78rem;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #7de0d0;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+    }
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #152d45;
+      border: 1px solid #274766;
+      cursor: pointer;
+      color: #eef5fb;
+      font-weight: 500;
+    }
+    .radio-option input { accent-color: #2dd4bf; width: 16px; height: 16px; margin: 0; }
+    .radio-option.active { border-color: #2dd4bf; background: #1a3a57; }
+
+    .upload-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .upload-panel.visible { display: flex; }
+    .upload-box {
+      background: var(--navy-2);
+      border: 1px dashed #4d7296;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .upload-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #eef5fb;
+      margin-bottom: 6px;
+    }
+    .upload-box input[type="file"] {
+      width: 100%;
+      color: #d6e6f2;
+      font-size: 0.82rem;
+    }
+    .upload-box input[type="file"]::file-selector-button {
+      background: var(--teal);
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-right: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slider-wrap label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: #eef5fb;
+      margin-bottom: 6px;
+    }
+    .slider-wrap input[type="range"] {
+      width: 100%;
+      accent-color: #2dd4bf;
+      cursor: pointer;
+    }
+    .side-help {
+      font-size: 0.82rem;
+      color: #b8cadb;
+      margin: 4px 0 0;
+    }
+
+    details.side-expander {
+      background: #152d45;
+      border: 1px solid #2b4a69;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    details.side-expander summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #ffffff;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.side-expander summary::after { content: "▾"; font-size: 0.9rem; }
+    details.side-expander[open] summary::after { content: "▴"; }
+    .tpl-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .side-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--navy-2);
+      color: #ffffff;
+      border: 1px solid var(--navy-border);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .side-btn:hover { background: #254666; }
+    .side-btn.primary { background: var(--teal); border-color: #0e9aa7; }
+    .side-btn.primary:hover { background: #0a93a2; }
+
+    .side-footer {
+      margin-top: auto;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: #9dc3d4;
+      text-transform: uppercase;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 28px 32px 40px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(115deg, #10243a 0%, #174b5b 62%, #087f8c 100%);
+      padding: 26px 30px;
+      border-radius: 18px;
+      color: #ffffff;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(16, 36, 58, 0.14);
+    }
+    .eyebrow {
+      color: #7de0d0;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      letter-spacing: 1.8px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-family: 'Manrope', sans-serif;
+      color: #ffffff;
+      font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+    }
+    .hero p {
+      color: #d9edf2;
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .alert {
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+      font-size: 0.94rem;
+    }
+    .alert-title { font-weight: 700; margin-bottom: 4px; }
+    .alert.warning { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-bd); }
+    .alert.info { background: var(--blue-bg); color: var(--blue-ink); border-color: var(--blue-bd); }
+    .alert.success { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-bd); }
+    .alert.error { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+
+    details.notes-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+    }
+    details.notes-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    details.notes-box ul {
+      margin: 8px 0 2px 18px;
+      padding: 0;
+      color: var(--muted);
+    }
+
+    /* Metric Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-grid.equal-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .kpi-grid.breakdown-4 {
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(16, 36, 58, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .metric-value {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.18rem, 1.5vw, 1.7rem);
+      color: var(--ink);
+      line-height: 1.22;
+      overflow-wrap: break-word;
+    }
+    .metric-delta {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .delta-pos { color: #059669; }
+    .delta-neg { color: #dc2626; }
+    .delta-neutral { color: var(--muted); }
+
+    .section-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin: 6px 0 12px;
+      color: var(--ink);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--ink); background: #f1f5f9; }
+    .tab-btn.active { background: var(--teal-soft); color: var(--teal); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .panel-header h3 {
+      font-family: 'Manrope', sans-serif;
+      margin: 0 0 2px;
+      font-size: 1.12rem;
+    }
+    .caption {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 210px;
+    }
+    .field-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select, .control-input {
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(16, 36, 58, 0.03);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f8fbfd; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge.RAISE { background: #dcfce7; color: #166534; }
+    .badge.LOWER { background: #dbeafe; color: #1d4ed8; }
+    .badge.KEEP { background: #f1f5f9; color: #475569; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .sim-slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .sim-slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .summary-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .summary-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1024px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; flex: none; }
+      .kpi-grid, .kpi-grid.equal-4, .kpi-grid.breakdown-4, .summary-grid, .sim-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .main { padding: 18px 14px 32px; }
+      .kpi-grid, .kpi-grid.equal-4, .kpi-grid.breakdown-4, .summary-grid, .sim-controls, .summary-two {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">📈 PriceWise</div>
+        <div class="brand-sub">Pricing Intelligence</div>
+      </div>
+      <hr class="side-divider" />
+
+      <div>
+        <div class="side-heading">01 / Data Source</div>
+        <div class="radio-group" id="modeGroup">
+          <label class="radio-option active">
+            <input type="radio" name="dataMode" value="demo" checked />
+            <span>Use demo data</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dataMode" value="upload" />
+            <span>Upload my CSV files</span>
+          </label>
+        </div>
+
+        <div class="upload-panel" id="uploadPanel">
+          <div class="upload-box">
+            <label for="fileProducts">Products CSV</label>
+            <input type="file" id="fileProducts" accept=".csv,text/csv" />
+          </div>
+          <div class="upload-box">
+            <label for="fileSales">Sales history CSV</label>
+            <input type="file" id="fileSales" accept=".csv,text/csv" />
+          </div>
+          <div class="upload-box">
+            <label for="fileComps">Competitor prices CSV</label>
+            <input type="file" id="fileComps" accept=".csv,text/csv" />
+          </div>
+          <button type="button" class="side-btn primary" id="runUploadBtn">Analyse uploaded CSVs</button>
+        </div>
+      </div>
+
+      <hr class="side-divider" />
+
+      <div class="slider-wrap">
+        <div class="side-heading">02 / Business Rule</div>
+        <label for="marginSlider">
+          <span>Minimum profit margin</span>
+          <strong id="marginVal">15%</strong>
+        </label>
+        <input type="range" id="marginSlider" min="0" max="50" step="1" value="15" />
+        <p class="side-help">Suggested prices never fall below cost plus this margin.</p>
+      </div>
+
+      <details class="side-expander">
+        <summary>CSV templates</summary>
+        <div class="tpl-links">
+          <a class="side-btn" href="/api/templates/products" download="products_template.csv">↓ Products template</a>
+          <a class="side-btn" href="/api/templates/sales" download="sales_template.csv">↓ Sales template</a>
+          <a class="side-btn" href="/api/templates/competitors" download="competitors_template.csv">↓ Competitors template</a>
+        </div>
+      </details>
+
+      <div class="side-footer">PriceWise · Smarter pricing, better margins</div>
+    </aside>
+
+    <main class="main">
+      <div class="hero">
+        <div class="eyebrow">Retail Performance • Pricing Analytics</div>
+        <h1>Know your market. Price with confidence.</h1>
+        <p>Your business pricing command centre. Turn product, sales and competitor data into clear actions.</p>
+      </div>
+
+      <div id="statusArea"></div>
+      <div id="notesArea"></div>
+
+      <div id="dashboardContent">
+        <div class="kpi-grid" id="topKpis"></div>
+        <div class="section-title">Business intelligence overview</div>
+
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab1">✦ Recommendations</button>
+          <button type="button" class="tab-btn" data-tab="tab2">◎ Market position</button>
+          <button type="button" class="tab-btn" data-tab="tab3">◈ Price simulator</button>
+          <button type="button" class="tab-btn" data-tab="tab4">▤ Business summary</button>
+        </div>
+
+        <!-- Tab 1 -->
+        <section id="tab1" class="tab-panel active">
+          <div class="panel-header">
+            <div>
+              <h3>Pricing action centre</h3>
+              <p class="caption">Prioritised recommendations based on your sales and competitor market.</p>
+            </div>
+            <div class="field-group">
+              <label for="actionFilter">Filter by action</label>
+              <select id="actionFilter">
+                <option value="All">All</option>
+                <option value="RAISE">RAISE</option>
+                <option value="LOWER">LOWER</option>
+                <option value="KEEP">KEEP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="recTableWrap"></div>
+          <button type="button" class="btn" id="exportBtn">↓ Export recommendations CSV</button>
+
+          <hr style="border:0; border-top:1px solid var(--line); margin:20px 0;" />
+
+          <div class="panel-header">
+            <div>
+              <h3>Recommendation breakdown</h3>
+            </div>
+            <div class="field-group" style="min-width:280px;">
+              <label for="detailProductSelect">Select a product</label>
+              <select id="detailProductSelect"></select>
+            </div>
+          </div>
+
+          <div id="detailBanner"></div>
+          <div class="kpi-grid breakdown-4" id="detailKpis"></div>
+          <div class="chart-card" id="marketChartWrap" style="display:none;">
+            <div id="marketChart" style="width:100%; height:360px;"></div>
+          </div>
+          <div class="table-wrap" id="matchedTableWrap" style="display:none;"></div>
+        </section>
+
+        <!-- Tab 2 -->
+        <section id="tab2" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Competitor price landscape</h3>
+              <p class="caption">Prices are normalised per kg, litre or piece to make pack sizes comparable.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="landscapeTableWrap"></div>
+          <p class="caption">Market benchmarks are based only on matched competitor records in your dataset.</p>
+        </section>
+
+        <!-- Tab 3 -->
+        <section id="tab3" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Test a pricing decision before you make it</h3>
+              <p class="caption">Explore how a price change may affect sales, revenue and monthly profit.</p>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <div class="field-group">
+              <label for="simProductSelect">Choose product</label>
+              <select id="simProductSelect"></select>
+            </div>
+            <div class="sim-slider-box">
+              <label for="simChangeSlider">
+                <span>Proposed price change (%)</span>
+                <strong id="simChangeVal">-5%</strong>
+              </label>
+              <input type="range" id="simChangeSlider" min="-20" max="20" step="1" value="-5" />
+            </div>
+          </div>
+
+          <div id="simAlerts"></div>
+          <div class="kpi-grid equal-4" id="simKpis"></div>
+          <div id="simMeta"></div>
+        </section>
+
+        <!-- Tab 4 -->
+        <section id="tab4" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Portfolio health</h3>
+            </div>
+          </div>
+          <div class="summary-grid">
+            <div class="chart-card" style="margin:0;">
+              <div id="donutChart" style="width:100%; height:330px;"></div>
+            </div>
+            <div class="summary-cards" id="summaryCards"></div>
+          </div>
+          <div id="noDataList" style="margin-top:16px;"></div>
+          <p class="caption" style="margin-top:8px;">All profit and demand figures are estimates, not guaranteed outcomes.</p>
+        </section>
+      </div>
+
+      <div class="footer-note">
+        PRICEWISE · Pricing intelligence for growing businesses · Review recommendations before changing live prices.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      mode: "demo",
+      data: null,
+      uploadedFiles: null,
+    };
+
+    const ACTION_TAG = { RAISE: "↗ RAISE", LOWER: "↘ LOWER", KEEP: "— KEEP" };
+
+    function inr(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "n/a";
+      return "₹" + Math.round(Number(v)).toLocaleString("en-IN");
+    }
+
+    function inr2(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "n/a";
+      return "₹" + Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showError(msg) {
+      document.getElementById("statusArea").innerHTML = `<div class="alert error">${esc(msg)}</div>`;
+      document.getElementById("dashboardContent").style.display = "none";
+    }
+
+    function showInfo(msg) {
+      document.getElementById("statusArea").innerHTML = `<div class="alert info">${esc(msg)}</div>`;
+      document.getElementById("dashboardContent").style.display = "none";
+    }
+
+    async function loadDemo() {
+      const margin = document.getElementById("marginSlider").value;
+      try {
+        const res = await fetch(`/api/demo?min_margin_pct=${encodeURIComponent(margin)}`);
+        const payload = await res.json();
+        if (!res.ok) return showError(payload.detail || "Failed to load demo dataset.");
+        state.data = payload;
+        renderDashboard();
+      } catch (err) {
+        showError("Could not reach the PriceWise API: " + err.message);
+      }
+    }
+
+    async function loadUploaded() {
+      const fp = document.getElementById("fileProducts").files[0];
+      const fs = document.getElementById("fileSales").files[0];
+      const fc = document.getElementById("fileComps").files[0];
+      if (!fp || !fs || !fc) {
+        return showInfo("Upload all three CSV files from the sidebar, or select demo data to explore the dashboard.");
+      }
+      const fd = new FormData();
+      fd.append("min_margin_pct", document.getElementById("marginSlider").value);
+      fd.append("products", fp);
+      fd.append("sales", fs);
+      fd.append("competitors", fc);
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        const payload = await res.json();
+        if (!res.ok) return showError(payload.detail || "Failed to analyse uploaded CSV files.");
+        state.data = payload;
+        renderDashboard();
+      } catch (err) {
+        showError("Could not analyse uploaded files: " + err.message);
+      }
+    }
+
+    function renderDashboard() {
+      const d = state.data;
+      if (!d) return;
+      document.getElementById("dashboardContent").style.display = "block";
+
+      const statusArea = document.getElementById("statusArea");
+      statusArea.innerHTML = d.is_demo
+        ? `<div class="alert warning">DEMO WORKSPACE · Synthetic sample products and competitor prices. Not real market data.</div>`
+        : "";
+
+      const notesArea = document.getElementById("notesArea");
+      if (d.notes && d.notes.length) {
+        notesArea.innerHTML = `
+          <details class="notes-box">
+            <summary>Data quality notes · ${d.notes.length}</summary>
+            <ul>${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+          </details>`;
+      } else {
+        notesArea.innerHTML = "";
+      }
+
+      const s = d.summary;
+      document.getElementById("topKpis").innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label">Monthly profit impact</div>
+          <div class="metric-value">${esc(inr(s.monthly_profit_impact))}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Products to raise</div>
+          <div class="metric-value">${s.counts.RAISE}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Products to lower</div>
+          <div class="metric-value">${s.counts.LOWER}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Products to keep</div>
+          <div class="metric-value">${s.counts.KEEP}</div>
+        </div>`;
+
+      renderRecommendations();
+      renderLandscape();
+      populateSimulatorSelect();
+      renderSummary();
+    }
+
+    function getFilteredSortedResults() {
+      const filter = document.getElementById("actionFilter").value;
+      const rows = [...state.data.results].sort((a, b) => (b.monthly_profit_change || 0) - (a.monthly_profit_change || 0));
+      return filter === "All" ? rows : rows.filter(r => r.action === filter);
+    }
+
+    function renderRecommendations() {
+      const view = getFilteredSortedResults();
+      const wrap = document.getElementById("recTableWrap");
+      const select = document.getElementById("detailProductSelect");
+
+      if (!view.length) {
+        wrap.innerHTML = `<div class="alert info" style="margin:12px;">No products in this action group.</div>`;
+        select.innerHTML = "";
+        document.getElementById("detailBanner").innerHTML = "";
+        document.getElementById("detailKpis").innerHTML = "";
+        document.getElementById("marketChartWrap").style.display = "none";
+        document.getElementById("matchedTableWrap").style.display = "none";
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Pack</th>
+              <th>Action</th>
+              <th class="num">Current (₹)</th>
+              <th class="num">Suggested (₹)</th>
+              <th class="num">Margin now</th>
+              <th class="num">Margin after</th>
+              <th class="num">Profit / mo (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${view.map(r => `
+              <tr>
+                <td><strong>${esc(r.name)}</strong></td>
+                <td>${esc(r.pack_label)}</td>
+                <td><span class="badge ${esc(r.action)}">${esc(ACTION_TAG[r.action] || r.action)}</span></td>
+                <td class="num">${esc(inr(r.current_price))}</td>
+                <td class="num">${esc(inr(r.recommended_price))}</td>
+                <td class="num">${Number(r.margin_before_pct).toFixed(1)}%</td>
+                <td class="num">${Number(r.margin_after_pct).toFixed(1)}%</td>
+                <td class="num">${esc(inr(r.monthly_profit_change))}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+
+      const prevPid = select.value;
+      select.innerHTML = view.map(r => `<option value="${esc(r.product_id)}">${esc(r.name)} (${esc(r.pack_label)})</option>`).join("");
+      if (view.some(r => r.product_id === prevPid)) select.value = prevPid;
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const pid = document.getElementById("detailProductSelect").value;
+      const row = state.data.results.find(r => r.product_id === pid);
+      if (!row) return;
+
+      const banner = document.getElementById("detailBanner");
+      const cls = row.action === "RAISE" ? "success" : "info";
+      const title = row.action === "KEEP"
+        ? `KEEP · ${inr(row.current_price)}`
+        : `${row.action} · ${inr(row.current_price)} → ${inr(row.recommended_price)}`;
+      banner.innerHTML = `<div class="alert ${cls}"><div class="alert-title">${esc(title)}</div><div>${esc(row.reason)}</div></div>`;
+
+      document.getElementById("detailKpis").innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label">Market position</div>
+          <div class="metric-value">${esc(row.position_label)}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Market median</div>
+          <div class="metric-value">${esc(row.market_median !== null ? inr(row.market_median) : "n/a")}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Match confidence</div>
+          <div class="metric-value">${row.match_confidence !== null ? Math.round(row.match_confidence) + "%" : "n/a"}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Units sold (30d)</div>
+          <div class="metric-value">${Math.round(row.units_30d)}</div>
+        </div>`;
+
+      const matched = state.data.matches[pid] || [];
+      const chartWrap = document.getElementById("marketChartWrap");
+      const matchWrap = document.getElementById("matchedTableWrap");
+
+      if (!matched.length) {
+        chartWrap.style.display = "none";
+        matchWrap.style.display = "none";
+        return;
+      }
+
+      chartWrap.style.display = "block";
+      matchWrap.style.display = "block";
+
+      if (window.Plotly) {
+        const curU = Number(row.current_unit_price);
+        const recU = Number(row.recommended_unit_price);
+        const maxY = Math.max(curU, recU, ...matched.map(m => Number(m.unit_price) || 0));
+
+        const shapes = [{
+          type: "line", xref: "paper", x0: 0, x1: 1, y0: curU, y1: curU,
+          line: { color: "#e06b55", width: 2 }
+        }];
+        const annotations = [{
+          xref: "paper", x: 0.01, xanchor: "left", y: curU, yanchor: "bottom",
+          text: `Current: ${inr(curU)}`, showarrow: false,
+          font: { color: "#e06b55", size: 12, family: "DM Sans" },
+          bgcolor: "rgba(255,255,255,0.85)"
+        }];
+        if (row.action !== "KEEP") {
+          shapes.push({
+            type: "line", xref: "paper", x0: 0, x1: 1, y0: recU, y1: recU,
+            line: { color: "#087f8c", width: 2, dash: "dash" }
+          });
+          annotations.push({
+            xref: "paper", x: 0.99, xanchor: "right", y: recU, yanchor: "bottom",
+            text: `Suggested: ${inr(recU)}`, showarrow: false,
+            font: { color: "#087f8c", size: 12, family: "DM Sans" },
+            bgcolor: "rgba(255,255,255,0.85)"
+          });
+        }
+
+        Plotly.newPlot("marketChart", [{
+          type: "bar",
+          x: matched.map(m => m.competitor),
+          y: matched.map(m => Number(m.unit_price).toFixed(2)),
+          marker: { color: "#7aa8b8" },
+          hovertemplate: "%{x}: ₹%{y:,.2f}<extra></extra>"
+        }], {
+          margin: { l: 64, r: 24, t: 40, b: 48 },
+          paper_bgcolor: "rgba(0,0,0,0)",
+          plot_bgcolor: "rgba(0,0,0,0)",
+          font: { family: "DM Sans", color: "#334155" },
+          xaxis: { showgrid: false, automargin: true, tickangle: -10 },
+          yaxis: {
+            title: `Price per ${row.base_unit} (₹)`,
+            gridcolor: "#edf1f5",
+            automargin: true,
+            range: [0, maxY > 0 ? maxY * 1.18 : 1]
+          },
+          shapes,
+          annotations
+        }, { responsive: true, displayModeBar: false });
+      }
+
+      matchWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Competitor</th>
+              <th>Product</th>
+              <th class="num">Pack size</th>
+              <th>Unit</th>
+              <th class="num">Price (₹)</th>
+              <th class="num">Base unit (₹)</th>
+              <th class="num">Match</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matched.map(m => `
+              <tr>
+                <td><strong>${esc(m.competitor)}</strong></td>
+                <td>${esc(m.product_name)}</td>
+                <td class="num">${Number(m.pack_size)}</td>
+                <td>${esc(m.unit)}</td>
+                <td class="num">${esc(inr2(m.price))}</td>
+                <td class="num">${esc(inr2(m.unit_price))}</td>
+                <td class="num">${Math.round(m.match_score)}%</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function renderLandscape() {
+      const rows = state.data.results;
+      document.getElementById("landscapeTableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Pack</th>
+              <th class="num">Your price (₹)</th>
+              <th class="num">Low (₹)</th>
+              <th class="num">Median (₹)</th>
+              <th class="num">High (₹)</th>
+              <th>Market position</th>
+              <th class="num">Competitors</th>
+              <th class="num">Match</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${esc(r.name)}</strong></td>
+                <td>${esc(r.pack_label)}</td>
+                <td class="num">${esc(inr(r.current_price))}</td>
+                <td class="num">${esc(inr(r.market_low))}</td>
+                <td class="num">${esc(inr(r.market_median))}</td>
+                <td class="num">${esc(inr(r.market_high))}</td>
+                <td>${esc(r.position_label)}</td>
+                <td class="num">${r.n_competitors}</td>
+                <td class="num">${r.match_confidence !== null ? Math.round(r.match_confidence) + "%" : "n/a"}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function populateSimulatorSelect() {
+      const sel = document.getElementById("simProductSelect");
+      const prev = sel.value;
+      sel.innerHTML = state.data.results.map(r => `<option value="${esc(r.product_id)}">${esc(r.name)} (${esc(r.pack_label)})</option>`).join("");
+      if (state.data.results.some(r => r.product_id === prev)) sel.value = prev;
+      runSimulation();
+    }
+
+    async function runSimulation() {
+      if (!state.data) return;
+      const pid = document.getElementById("simProductSelect").value;
+      const row = state.data.results.find(r => r.product_id === pid);
+      if (!row) return;
+      const changePct = Number(document.getElementById("simChangeSlider").value);
+      const minMarginPct = Number(document.getElementById("marginSlider").value);
+
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          current_price: row.current_price,
+          cost: row.cost,
+          units_30d: row.units_30d,
+          change_pct: changePct,
+          elasticity: row.elasticity,
+          min_margin_pct: minMarginPct
+        })
+      });
+      const sim = await res.json();
+
+      const alerts = [];
+      if (sim.clamped) {
+        alerts.push(`<div class="alert warning">Minimum margin protection applied. The price was adjusted to ${esc(inr(sim.new_price))}.</div>`);
+      }
+      if (row.units_30d <= 0) {
+        alerts.push(`<div class="alert info">No sales in the last 30 days. Revenue and profit effects cannot be estimated.</div>`);
+      }
+      document.getElementById("simAlerts").innerHTML = alerts.join("");
+
+      const pDiff = sim.new_price - row.current_price;
+      const uDiff = sim.new_units - sim.old_units;
+      const fmtDelta = (val, suffix = "") => {
+        const cls = val > 0.49 ? "delta-pos" : val < -0.49 ? "delta-neg" : "delta-neutral";
+        const sign = val > 0 ? "+" : "";
+        return `<div class="metric-delta ${cls}">${sign}${Math.round(val).toLocaleString("en-IN")}${suffix}</div>`;
+      };
+
+      document.getElementById("simKpis").innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label">New selling price</div>
+          <div class="metric-value">${esc(inr(sim.new_price))}</div>
+          ${fmtDelta(pDiff, " ₹")}
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Est. units / month</div>
+          <div class="metric-value">${Math.round(sim.new_units)}</div>
+          ${fmtDelta(uDiff)}
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Estimated revenue</div>
+          <div class="metric-value">${esc(inr(sim.new_revenue))}</div>
+          ${fmtDelta(sim.revenue_change, " ₹")}
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Estimated profit</div>
+          <div class="metric-value">${esc(inr(sim.new_profit))}</div>
+          ${fmtDelta(sim.profit_change, " ₹")}
+        </div>`;
+
+      const elasSrc = row.elasticity !== null ? "learned from sales history" : "typical estimate";
+      document.getElementById("simMeta").innerHTML = `
+        <div class="alert info" style="margin-top:16px;">
+          Margin: ${Number(sim.old_margin_pct).toFixed(1)}% → ${Number(sim.new_margin_pct).toFixed(1)}% ·
+          Demand response factor: ${Number(sim.elasticity_used).toFixed(2)} (${elasSrc}).
+        </div>`;
+    }
+
+    function renderSummary() {
+      const s = state.data.summary;
+      if (window.Plotly) {
+        Plotly.newPlot("donutChart", [{
+          type: "pie",
+          labels: ["RAISE", "LOWER", "KEEP"],
+          values: [s.counts.RAISE, s.counts.LOWER, s.counts.KEEP],
+          hole: 0.66,
+          marker: { colors: ["#159b83", "#4c8ed9", "#94a3b8"] },
+          textinfo: "label+value",
+          textposition: "auto",
+          insidetextorientation: "horizontal",
+          hovertemplate: "%{label}: %{value} products (%{percent})<extra></extra>"
+        }], {
+          margin: { l: 24, r: 24, t: 24, b: 24 },
+          showlegend: false,
+          paper_bgcolor: "rgba(0,0,0,0)",
+          font: { family: "DM Sans", size: 13, color: "#334155" }
+        }, { responsive: true, displayModeBar: false });
+      }
+
+      const fest = state.data.festival
+        ? `<div class="alert warning" style="margin:0;">Calendar insight: ${esc(state.data.festival.name)} is in ${state.data.festival.days} day(s). Demand may be higher.</div>`
+        : "";
+
+      document.getElementById("summaryCards").innerHTML = `
+        <div class="summary-two">
+          <div class="metric-card">
+            <div class="metric-label">Products analysed</div>
+            <div class="metric-value">${s.total_products}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">With market data</div>
+            <div class="metric-value">${s.with_market_data}</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Monthly profit impact</div>
+          <div class="metric-value">${esc(inr(s.monthly_profit_impact))}</div>
+        </div>
+        ${fest}`;
+
+      const nodata = state.data.results.filter(r => r.position_label === "No market data");
+      document.getElementById("noDataList").innerHTML = nodata.length
+        ? `<p><strong>Products without competitor data:</strong> ${nodata.map(r => esc(r.name)).join(", ")}</p>`
+        : "";
+    }
+
+    function exportCsv() {
+      if (!state.data) return;
+      const view = getFilteredSortedResults();
+      const cols = ["product_id", "name", "pack_label", "action", "current_price", "recommended_price", "margin_before_pct", "margin_after_pct", "monthly_profit_change", "reason"];
+      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [cols.join(","), ...view.map(r => cols.map(c => csvCell(r[c])).join(","))];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pricewise_recommendations.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event bindings
+    document.querySelectorAll('input[name="dataMode"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        state.mode = radio.value;
+        document.querySelectorAll("#modeGroup .radio-option").forEach(el => el.classList.toggle("active", el.querySelector("input").checked));
+        document.getElementById("uploadPanel").classList.toggle("visible", state.mode === "upload");
+        if (state.mode === "demo") {
+          loadDemo();
+        } else {
+          showInfo("Upload all three CSV files from the sidebar, or select demo data to explore the dashboard.");
+        }
+      });
+    });
+
+    document.getElementById("runUploadBtn").addEventListener("click", loadUploaded);
+
+    document.getElementById("marginSlider").addEventListener("input", e => {
+      document.getElementById("marginVal").textContent = e.target.value + "%";
+    });
+    document.getElementById("marginSlider").addEventListener("change", () => {
+      if (state.mode === "demo") loadDemo();
+      else if (document.getElementById("fileProducts").files[0]) loadUploaded();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById(btn.dataset.tab);
+        target.classList.add("active");
+        if (window.Plotly) {
+          target.querySelectorAll(".js-plotly-plot").forEach(p => Plotly.Plots.resize(p));
+        }
+      });
+    });
+
+    document.getElementById("actionFilter").addEventListener("change", renderRecommendations);
+    document.getElementById("detailProductSelect").addEventListener("change", renderDetail);
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+
+    document.getElementById("simProductSelect").addEventListener("change", runSimulation);
+    document.getElementById("simChangeSlider").addEventListener("input", e => {
+      document.getElementById("simChangeVal").textContent = e.target.value + "%";
+      runSimulation();
+    });
+
+    window.addEventListener("DOMContentLoaded", loadDemo);
+  </script>
+</body>
+</html>
